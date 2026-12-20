@@ -107,7 +107,7 @@ Free to use, modify, and host for personal or public projects.
 
 ## Author
 1. [Vishal Chopra](https://vishalchopra.in)
-2. [Vishal Chopra's Blog](https://vishalchopra.blogpost.com)
+2. [Vishal Chopra's Blog](https://vishalchopra666.blogpost.com)
 3. [Vishal Chopra Twitter Profile](https://twitter.com/vishalchopra666)
 4. [Vishal Chopra's Facebook](https://facebook.com/vishalchopra666)
 
