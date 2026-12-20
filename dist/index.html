@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Startpage</title>
+
+  <!-- Minimal, calm styling with CSS variables for instant theme & font switching -->
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --surface-muted: #f1f3f7;
+      --text: #181a1f;
+      --text-muted: #5f6672;
+      --border: #e3e7ee;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --pill-active-bg: #181a1f;
+      --pill-active-text: #ffffff;
+      --shadow: 0 1px 3px rgba(16, 24, 40, 0.05), 0 1px 2px rgba(16, 24, 40, 0.03);
+      --radius: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --active-font: var(--font-sans);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-muted: #1f242d;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #2a303c;
+      --accent: #818cf8;
+      --accent-soft: rgba(129, 140, 248, 0.14);
+      --pill-active-bg: #f3f4f6;
+      --pill-active-text: #0f1115;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="warm"] {
+      --bg: #faf6f0;
+      --surface: #fffdf9;
+      --surface-muted: #f2ebe0;
+      --text: #2c241b;
+      --text-muted: #6e6050;
+      --border: #e4d9c8;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --pill-active-bg: #2c241b;
+      --pill-active-text: #fffdf9;
+      --shadow: 0 1px 3px rgba(44, 36, 27, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--active-font);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Sticky Top Navigation */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .top-nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      background-color: var(--surface-muted);
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      font-weight: 700;
+      background-color: var(--surface-muted);
+    }
+
+    .settings-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .settings-icon-btn:hover,
+    .settings-icon-btn.active {
+      background-color: var(--surface-muted);
+      color: var(--text);
+    }
+
+    /* Main Container with generous breathing room below nav and above footer */
+    main {
+      width: 100%;
+      max-width: 1080px;
+      margin: 32px auto 0 auto;
+      padding: 0 1.25rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .view-section {
+      display: none;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    /* HOME HERO */
+    .home-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+      align-items: stretch;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .home-identity {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.15rem;
+      min-width: 0;
+    }
+
+    .avatar-img {
+      width: 88px;
+      height: 88px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      background-color: var(--surface-muted);
+    }
+
+    .home-name {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .home-tagline {
+      margin: 0.2rem 0 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-muted);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .social-link:hover {
+      text-decoration: none;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .quick-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      width: 100%;
+    }
+
+    .quick-link-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .quick-link-item:hover {
+      color: var(--accent);
+    }
+
+    /* Full-height divider on desktop */
+    .home-widgets {
+      padding: 2rem;
+      border-left: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1.75rem;
+      align-items: center;
+      height: 100%;
+      min-width: 0;
+    }
+
+    .date-widget {
+      min-width: 0;
+    }
+
+    .date-weekday {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .date-big {
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-top: 0.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    /* Compact Monthly Calendar */
+    .calendar-card {
+      width: 256px;
+      max-width: 100%;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.65rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .cal-nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-nav-btn:hover {
+      background-color: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+
+    .cal-day-name {
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0.2rem 0;
+    }
+
+    .cal-cell {
+      padding: 0.32rem 0;
+      border-radius: 6px;
+    }
+
+    .cal-cell.today {
+      background-color: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .cal-cell.empty {
+      visibility: hidden;
+    }
+
+    /* Section Headings */
+    .section-block {
+      margin-top: 2rem;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 1rem 0;
+    }
+
+    /* Cards Grid (Shared by Pinned & Profile Views) */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .item-card {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 1rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 2.75rem 1rem 1rem;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .item-card:hover {
+      border-color: var(--accent);
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .card-link {
+      font-size: 0.85rem;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+      margin-top: 0.15rem;
+    }
+
+    .card-meta {
+      margin-top: auto;
+      padding-top: 0.35rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .card-thumb-wrap {
+      flex-shrink: 0;
+      width: 88px;
+      height: 88px;
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: var(--surface-muted);
+      align-self: center;
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pin-btn {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      z-index: 2;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pin-btn svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+
+    .pin-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .pin-btn.pinned {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Profile Controls */
+    .profile-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 320px;
+      padding: 0.6rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .search-input:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .sort-btn:hover {
+      background-color: var(--surface-muted);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tag-pill {
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tag-pill:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .tag-pill.active {
+      background-color: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: var(--pill-active-bg);
+    }
+
+    /* Loading Skeleton */
+    .skeleton-card {
+      height: 112px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(90deg, var(--surface-muted) 25%, var(--surface) 50%, var(--surface-muted) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2rem;
+      background-color: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    /* Microsoft Start–Style Photo Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: 160px;
+      gap: 0.85rem;
+    }
+
+    .gallery-tile {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background-color: var(--surface-muted);
+    }
+
+    .gallery-tile.featured {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    .gallery-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .gallery-tile:hover img {
+      transform: scale(1.04);
+    }
+
+    .gallery-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 1.5rem 0.9rem 0.75rem 0.9rem;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent);
+      color: #ffffff;
+    }
+
+    .gallery-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .gallery-sub {
+      font-size: 0.78rem;
+      opacity: 0.85;
+      margin-top: 0.15rem;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(0, 0, 0, 0.82);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      max-width: 900px;
+      width: 100%;
+      background-color: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .lightbox-img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lightbox-caption {
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .lightbox-close {
+      background: var(--surface-muted);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    /* Settings View */
+    .settings-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      max-width: 680px;
+    }
+
+    .setting-group h3 {
+      margin: 0 0 0.35rem 0;
+      font-size: 1rem;
+    }
+
+    .setting-group p {
+      margin: 0 0 0.75rem 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .option-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .avatar-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .avatar-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.5rem;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.8rem;
+    }
+
+    .avatar-option img {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
+
+    .avatar-option.selected {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .profile-toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--bg);
+    }
+
+    .toggle-item label {
+      font-weight: 500;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .reset-btn {
+      align-self: flex-start;
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-muted);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* Footer with generous bottom breathing room */
+    .site-footer {
+      width: 100%;
+      max-width: 1080px;
+      margin: 48px auto 32px auto;
+      padding: 1.25rem 1.25rem 64px 1.25rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .home-hero {
+        grid-template-columns: 1fr;
+      }
+      .home-widgets {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        grid-template-columns: 1fr;
+        justify-items: start;
+      }
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .gallery-tile.featured {
+        grid-column: span 2;
+        grid-row: span 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .card-thumb-wrap {
+        width: 72px;
+        height: 72px;
+      }
+      .gallery-grid {
+        grid-template-columns: 1fr;
+        grid-auto-rows: 180px;
+      }
+      .gallery-tile.featured {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <!-- Populated dynamically: Home + visible Profile instances -->
+      </nav>
+      <button class="settings-icon-btn" id="settingsNavBtn" aria-label="Settings" title="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HOME VIEW -->
+    <section id="view-home" class="view-section active">
+      <div class="home-hero">
+        <div class="home-identity">
+          <img id="homeAvatar" class="avatar-img" src="" alt="Profile photo" />
+          <div>
+            <h1 id="homeName" class="home-name"></h1>
+            <p id="homeTagline" class="home-tagline"></p>
+          </div>
+          <div id="homeSocials" class="social-row"></div>
+          <div id="homeQuickLinks" class="quick-links"></div>
+        </div>
+
+        <div class="home-widgets">
+          <div class="date-widget">
+            <div id="dateWeekday" class="date-weekday"></div>
+            <div id="dateFull" class="date-big"></div>
+          </div>
+          <div class="calendar-card">
+            <div class="cal-header">
+              <button class="cal-nav-btn" id="calPrevBtn" aria-label="Previous month">&lsaquo;</button>
+              <span id="calMonthYear"></span>
+              <button class="cal-nav-btn" id="calNextBtn" aria-label="Next month">&rsaquo;</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Temporary Pinned Section (hidden when empty) -->
+      <section class="section-block" id="pinnedSection" style="display: none;">
+        <h2 class="section-title">📌 Pinned</h2>
+        <div class="cards-grid" id="pinnedCardsGrid"></div>
+      </section>
+
+      <!-- Microsoft Start–Style Photo Gallery -->
+      <section class="section-block" id="gallerySection" style="display: none;">
+        <h2 class="section-title">Gallery</h2>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </section>
+    </section>
+
+    <!-- 2. PROFILE VIEW (Shared shell rendered dynamically by the active Profile instance) -->
+    <section id="view-profile" class="view-section">
+      <div class="profile-toolbar">
+        <input type="search" id="profileSearch" class="search-input" placeholder="Search cards..." aria-label="Search cards" />
+        <button id="sortToggleBtn" class="sort-btn" type="button">
+          <span id="sortLabel">Newest</span>
+        </button>
+      </div>
+      <div id="profileTags" class="tag-row"></div>
+      <div id="profileCardsGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- 3. SETTINGS VIEW -->
+    <section id="view-settings" class="view-section">
+      <div class="settings-panel">
+        <div class="setting-group">
+          <h3>Theme</h3>
+          <p>Switch the overall appearance of your startpage.</p>
+          <div class="option-row" id="themeOptions">
+            <button type="button" class="tag-pill" data-theme-choice="light">Light</button>
+            <button type="button" class="tag-pill" data-theme-choice="dark">Dark</button>
+            <button type="button" class="tag-pill" data-theme-choice="warm">Warm</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>Font</h3>
+          <p>Choose a comfortable reading font.</p>
+          <div class="option-row" id="fontOptions">
+            <button type="button" class="tag-pill" data-font-choice="sans">Sans</button>
+            <button type="button" class="tag-pill" data-font-choice="serif">Serif</button>
+            <button type="button" class="tag-pill" data-font-choice="mono">Mono</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>Profile Picture</h3>
+          <p>Select one of the avatars defined in your Home JSON.</p>
+          <div class="avatar-picker" id="avatarPicker"></div>
+        </div>
+
+        <div class="setting-group">
+          <h3>Visible Profiles</h3>
+          <p>Hide profiles from the top navigation bar to reduce distraction.</p>
+          <div class="profile-toggle-list" id="profileToggleList"></div>
+        </div>
+
+        <button type="button" class="reset-btn" id="resetSettingsBtn">Reset Settings to Default</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span id="footerText">Personal Startpage</span>
+    <span>Modular Static HTML</span>
+  </footer>
+
+  <!-- Lightbox Modal for Gallery -->
+  <div class="lightbox" id="galleryLightbox" role="dialog" aria-modal="true" aria-label="Photo preview">
+    <div class="lightbox-inner">
+      <img id="lightboxImg" class="lightbox-img" src="" alt="" />
+      <div class="lightbox-caption">
+        <div>
+          <strong id="lightboxTitle"></strong>
+          <div id="lightboxSub" style="font-size: 0.85rem; color: var(--text-muted);"></div>
+        </div>
+        <button type="button" class="lightbox-close" id="lightboxCloseBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- EMBEDDED JSON BLOCK 1: HOME & SITE CONFIG (Edit easily on Blogspot)    -->
+  <!-- ===================================================================== -->
+  <script type="application/json" id="json-home-config">
+  {
+    "name": "Vishal Chopra",
+    "tagline": "Personal startpage & curated links",
+    "avatars": [
+      { "id": "default", "label": "Classic", "url": "https://placehold.co/180x180/4f46e5/ffffff?text=VC" },
+      { "id": "minimal", "label": "Minimal", "url": "https://placehold.co/180x180/181a1f/ffffff?text=V" },
+      { "id": "warm", "label": "Warm", "url": "https://placehold.co/180x180/b45309/ffffff?text=VC" }
+    ],
+    "socials": [
+      { "label": "GH", "title": "GitHub", "url": "https://github.com" },
+      { "label": "X", "title": "X / Twitter", "url": "https://x.com" },
+      { "label": "IN", "title": "LinkedIn", "url": "https://linkedin.com" },
+      { "label": "RSS", "title": "RSS Feed", "url": "https://example.com/rss" }
+    ],
+    "links": [
+      { "label": "My Blog", "url": "https://example.com/blog" },
+      { "label": "Portfolio", "url": "https://example.com" },
+      { "label": "Side Projects", "url": "https://example.com/projects" }
+    ],
+    "gallery": [
+      { "title": "Morning Desk", "subtitle": "Quiet workspace", "url": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=900&q=70" },
+      { "title": "Minimalist Notes", "subtitle": "Paper & coffee", "url": "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=700&q=70" },
+      { "title": "Mountain Calm", "subtitle": "Weekend escape", "url": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=700&q=70" },
+      { "title": "Warm Light", "subtitle": "Evening reading", "url": "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=700&q=70" },
+      { "title": "Open Road", "subtitle": "Travel log", "url": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=700&q=70" }
+    ]
+  }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- EMBEDDED JSON BLOCK 2+: PROFILES (Add a new block per Profile)         -->
+  <!-- ===================================================================== -->
+  <script type="application/json" id="json-profile-reading">
+  [
+    {
+      "id": "r1",
+      "title": "The Art of Doing Nothing",
+      "text": "A gentle reflection on rest, deep attention, and slowing down.",
+      "url": "https://example.com/art-of-doing-nothing",
+      "image": "https://images.unsplash.com/photo-1506880018603-83d5b814b5a6?auto=format&fit=crop&w=300&q=70",
+      "date": "2026-12-15",
+      "tags": ["Philosophy", "Mindfulness"]
+    },
+    {
+      "id": "r2",
+      "title": "Building Small, Lasting Systems",
+      "text": "Why minimalist software beats over-engineered frameworks.",
+      "url": "https://example.com/small-systems",
+      "image": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=300&q=70",
+      "date": "2026-12-14",
+      "tags": ["Tools", "Automation"]
+    },
+    {
+      "id": "r3",
+      "title": "Essential Reading List 2026",
+      "text": "Books on craft, clarity, and technology that shaped my year.",
+      "url": "https://example.com/books-2026",
+      "image": "https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=300&q=70",
+      "date": "2026-12-05",
+      "tags": ["Books", "Philosophy"]
+    }
+  ]
+  </script>
+
+  <script type="application/json" id="json-profile-tools">
+  [
+    {
+      "id": "t1",
+      "title": "JSON Formatter & Validator",
+      "text": "Quickly check syntax before pasting updates into Blogspot.",
+      "url": "https://jsonlint.com",
+      "image": "",
+      "date": "2026-12-18",
+      "tags": ["Dev", "Utilities"]
+    },
+    {
+      "id": "t2",
+      "title": "Excalidraw",
+      "text": "Clean virtual whiteboard for sketching simple ideas.",
+      "url": "https://excalidraw.com",
+      "image": "",
+      "date": "2026-11-29",
+      "tags": ["Design", "Utilities"]
+    }
+  ]
+  </script>
+
+  <script type="application/json" id="json-profile-notes">
+  [
+    {
+      "id": "n1",
+      "title": "Blogspot Static Upload Steps",
+      "text": "Remember to update only the JSON script block for quick edits.",
+      "url": "https://example.com/blogspot-notes",
+      "image": "",
+      "date": "2026-12-10",
+      "tags": ["Notes", "Hosting"]
+    }
+  ]
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (Modular Profile class + lightweight state)          -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY_SETTINGS = 'startpage_settings_v1';
+    const STORAGE_KEY_PINS = 'startpage_pins_v1';
+
+    const DEFAULT_SETTINGS = {
+      theme: 'light',
+      font: 'sans',
+      avatarId: 'default',
+      hiddenProfiles: [],
+      lastView: 'home'
+    };
+
+    // Utility: safe fallback SVG thumbnail when image URL is missing or broken
+    function getFallbackThumb(label) {
+      const letter = (label || '?').trim().charAt(0).toUpperCase();
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#e3e7ee"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="42" font-weight="700" fill="#5f6672">${letter}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    /**
+     * Modular Profile Class
+     * To add a new profile:
+     *   1. Add a <script type="application/json" id="json-profile-xxx">[...]<\script> block above.
+     *   2. Add one line in the `profiles` array below: new Profile('xxx', 'Display Name', 'json-profile-xxx')
+     */
+    class Profile {
+      constructor(id, name, jsonSourceId) {
+        this.id = id;
+        this.name = name;
+        this.jsonSourceId = jsonSourceId;
+        this.items = [];
+        this.tags = [];
+        this.loaded = false;
+        this.activeTag = 'All';
+        this.searchQuery = '';
+        this.sortOrder = 'newest';
+      }
+
+      loadData() {
+        if (this.loaded) return this.items;
+        const el = document.getElementById(this.jsonSourceId);
+        if (!el) {
+          this.items = [];
+          this.tags = [];
+          this.loaded = true;
+          return this.items;
+        }
+        try {
+          const parsed = JSON.parse(el.textContent);
+          this.items = Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.error(`Failed to parse JSON for profile "${this.name}":`, err);
+          this.items = [];
+        }
+        const tagSet = new Set();
+        this.items.forEach(item => {
+          if (Array.isArray(item.tags)) {
+            item.tags.forEach(t => tagSet.add(t));
+          }
+        });
+        this.tags = ['All', ...Array.from(tagSet).sort()];
+        this.loaded = true;
+        return this.items;
+      }
+
+      getCardById(cardId) {
+        this.loadData();
+        return this.items.find(item => item.id === cardId) || null;
+      }
+
+      getFilteredItems() {
+        const q = this.searchQuery.trim().toLowerCase();
+        const filtered = this.items.filter(item => {
+          const matchesTag = this.activeTag === 'All' || (Array.isArray(item.tags) && item.tags.includes(this.activeTag));
+          const matchesSearch = !q ||
+            (item.title && item.title.toLowerCase().includes(q)) ||
+            (item.text && item.text.toLowerCase().includes(q)) ||
+            (item.url && item.url.toLowerCase().includes(q));
+          return matchesTag && matchesSearch;
+        });
+
+        filtered.sort((a, b) => {
+          const da = new Date(a.date || 0).getTime();
+          const db = new Date(b.date || 0).getTime();
+          return this.sortOrder === 'newest' ? db - da : da - db;
+        });
+        return filtered;
+      }
+    }
+
+    // Register your Profile instances here:
+    const profiles = [
+      new Profile('reading', 'Reading', 'json-profile-reading'),
+      new Profile('tools', 'Tools', 'json-profile-tools'),
+      new Profile('notes', 'Notes', 'json-profile-notes')
+    ];
+
+    // App State
+    let homeConfig = {};
+    let settings = { ...DEFAULT_SETTINGS };
+    let pinnedRefs = []; // Array of { profileId, cardId }
+    let activeView = 'home'; // 'home' | 'settings' | profile.id
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+
+    // Persistence helpers
+    function loadState() {
+      try {
+        const rawHome = document.getElementById('json-home-config');
+        homeConfig = rawHome ? JSON.parse(rawHome.textContent) : {};
+      } catch (e) {
+        console.error('Failed to parse home config JSON:', e);
+        homeConfig = {};
+      }
+
+      try {
+        const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS));
+        if (savedSettings) settings = { ...DEFAULT_SETTINGS, ...savedSettings };
+      } catch (e) {
+        settings = { ...DEFAULT_SETTINGS };
+      }
+
+      try {
+        const savedPins = JSON.parse(localStorage.getItem(STORAGE_KEY_PINS));
+        if (Array.isArray(savedPins)) pinnedRefs = savedPins;
+      } catch (e) {
+        pinnedRefs = [];
+      }
+    }
+
+    function saveSettings() {
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+    }
+
+    function savePins() {
+      localStorage.setItem(STORAGE_KEY_PINS, JSON.stringify(pinnedRefs));
+    }
+
+    function isPinned(profileId, cardId) {
+      return pinnedRefs.some(p => p.profileId === profileId && p.cardId === cardId);
+    }
+
+    function togglePin(profileId, cardId) {
+      if (isPinned(profileId, cardId)) {
+        pinnedRefs = pinnedRefs.filter(p => !(p.profileId === profileId && p.cardId === cardId));
+      } else {
+        pinnedRefs.push({ profileId, cardId });
+      }
+      savePins();
+      if (activeView === 'home') {
+        renderPinnedSection();
+      } else {
+        const prof = profiles.find(p => p.id === activeView);
+        if (prof) renderProfileCards(prof);
+      }
+    }
+
+    // Theme & Font Application
+    function applyAppearance() {
+      document.documentElement.setAttribute('data-theme', settings.theme);
+      const fontMap = {
+        sans: 'var(--font-sans)',
+        serif: 'var(--font-serif)',
+        mono: 'var(--font-mono)'
+      };
+      document.documentElement.style.setProperty('--active-font', fontMap[settings.font] || fontMap.sans);
+
+      const avatars = Array.isArray(homeConfig.avatars) ? homeConfig.avatars : [];
+      const chosen = avatars.find(a => a.id === settings.avatarId) || avatars[0];
+      const avatarEl = document.getElementById('homeAvatar');
+      if (chosen && avatarEl) {
+        avatarEl.src = chosen.url;
+        avatarEl.onerror = () => {
+          avatarEl.onerror = null;
+          avatarEl.src = getFallbackThumb(homeConfig.name || 'V');
+        };
+      }
+    }
+
+    // Navigation Rendering
+    function renderNav() {
+      const nav = document.getElementById('navLinks');
+      const visibleProfiles = profiles.filter(p => !settings.hiddenProfiles.includes(p.id));
+
+      nav.innerHTML = `
+        <button type="button" class="nav-btn ${activeView === 'home' ? 'active' : ''}" data-view="home">Home</button>
+        ${visibleProfiles.map(p => `
+          <button type="button" class="nav-btn ${activeView === p.id ? 'active' : ''}" data-view="${p.id}">${p.name}</button>
+        `).join('')}
+      `;
+
+      nav.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      const settingsBtn = document.getElementById('settingsNavBtn');
+      settingsBtn.classList.toggle('active', activeView === 'settings');
+    }
+
+    function switchView(viewId) {
+      activeView = viewId;
+      settings.lastView = viewId;
+      saveSettings();
+
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      renderNav();
+
+      if (viewId === 'home') {
+        document.getElementById('view-home').classList.add('active');
+        renderPinnedSection();
+      } else if (viewId === 'settings') {
+        document.getElementById('view-settings').classList.add('active');
+        renderSettingsView();
+      } else {
+        const profile = profiles.find(p => p.id === viewId);
+        if (!profile) {
+          switchView('home');
+          return;
+        }
+        document.getElementById('view-profile').classList.add('active');
+        openProfileWithLoading(profile);
+      }
+    }
+
+    // Card HTML Builder
+    function buildCardHTML(profileId, item, showUnpinLabel = false) {
+      const pinned = isPinned(profileId, item.id);
+      const thumbSrc = item.image || getFallbackThumb(item.title);
+      const displayUrl = (item.url || '').replace(/^https?:\/\//, '');
+      const pinIcon = showUnpinLabel
+        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
+        : `<svg viewBox="0 0 24 24" fill="${pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>`;
+      return `
+        <article class="item-card">
+          <button type="button" class="pin-btn ${pinned ? 'pinned' : ''}" data-pin-profile="${profileId}" data-pin-card="${item.id}" title="${pinned ? 'Unpin from Home' : 'Pin to Home'}" aria-label="${pinned ? 'Unpin from Home' : 'Pin to Home'}">
+            ${pinIcon}
+          </button>
+          <div class="card-body">
+            <h3 class="card-title">${item.title || ''}</h3>
+            ${item.text ? `<p class="card-desc">${item.text}</p>` : ''}
+            ${item.url ? `<a class="card-link" href="${item.url}" target="_blank" rel="noopener noreferrer">${displayUrl}</a>` : ''}
+            <div class="card-meta">
+              ${item.date ? `<span>Created ${formatDate(item.date)}</span>` : ''}
+            </div>
+          </div>
+          <div class="card-thumb-wrap">
+            <img class="card-thumb" src="${thumbSrc}" alt="${item.title || ''}" loading="lazy" onerror="this.onerror=null;this.src='${getFallbackThumb(item.title)}';" />
+          </div>
+        </article>
+      `;
+    }
+
+    function bindPinButtons(container) {
+      container.querySelectorAll('.pin-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          togglePin(btn.dataset.pinProfile, btn.dataset.pinCard);
+        });
+      });
+    }
+
+    // HOME VIEW RENDERERS
+    function renderHomeStatic() {
+      document.getElementById('homeName').textContent = homeConfig.name || 'My Startpage';
+      document.getElementById('homeTagline').textContent = homeConfig.tagline || '';
+      document.getElementById('footerText').textContent = homeConfig.name || 'Personal Startpage';
+
+      const socials = Array.isArray(homeConfig.socials) ? homeConfig.socials : [];
+      document.getElementById('homeSocials').innerHTML = socials.map(s => `
+        <a class="social-link" href="${s.url}" target="_blank" rel="noopener noreferrer" title="${s.title || s.label}">${s.label}</a>
+      `).join('');
+
+      const links = Array.isArray(homeConfig.links) ? homeConfig.links : [];
+      document.getElementById('homeQuickLinks').innerHTML = links.map(l => `
+        <a class="quick-link-item" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} &nearr;</a>
+      `).join('');
+
+      // Live Date Widget
+      const now = new Date();
+      document.getElementById('dateWeekday').textContent = now.toLocaleDateString(undefined, { weekday: 'long' });
+      document.getElementById('dateFull').textContent = now.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    function renderCalendar() {
+      const now = new Date();
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const monthName = new Date(calYear, calMonth, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+      document.getElementById('calMonthYear').textContent = monthName;
+
+      const dayNames = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+      let html = dayNames.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="cal-cell empty"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const isToday = day === now.getDate() && calMonth === now.getMonth() && calYear === now.getFullYear();
+        html += `<div class="cal-cell ${isToday ? 'today' : ''}">${day}</div>`;
+      }
+
+      document.getElementById('calGrid').innerHTML = html;
+    }
+
+    function renderPinnedSection() {
+      const section = document.getElementById('pinnedSection');
+      const grid = document.getElementById('pinnedCardsGrid');
+
+      const resolved = [];
+      pinnedRefs.forEach(ref => {
+        const prof = profiles.find(p => p.id === ref.profileId);
+        if (!prof) return;
+        const card = prof.getCardById(ref.cardId);
+        if (card) resolved.push({ profileId: prof.id, card });
+      });
+
+      if (resolved.length === 0) {
+        section.style.display = 'none';
+        grid.innerHTML = '';
+        return;
+      }
+
+      section.style.display = 'block';
+      grid.innerHTML = resolved.map(r => buildCardHTML(r.profileId, r.card, true)).join('');
+      bindPinButtons(grid);
+    }
+
+    function renderGallerySection() {
+      const section = document.getElementById('gallerySection');
+      const grid = document.getElementById('galleryGrid');
+      const items = Array.isArray(homeConfig.gallery) ? homeConfig.gallery : [];
+
+      if (items.length === 0) {
+        section.style.display = 'none';
+        return;
+      }
+
+      section.style.display = 'block';
+
+      grid.innerHTML = items.map((item, idx) => `
+        <div class="gallery-tile ${idx === 0 ? 'featured' : ''}" data-gallery-idx="${idx}" tabindex="0" role="button" aria-label="View ${item.title || 'photo'}">
+          <img src="${item.url}" alt="${item.title || ''}" loading="lazy" onerror="this.onerror=null;this.src='${getFallbackThumb(item.title)}';" />
+          <div class="gallery-overlay">
+            <div class="gallery-title">${item.title || ''}</div>
+            ${item.subtitle ? `<div class="gallery-sub">${item.subtitle}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.gallery-tile').forEach(tile => {
+        const open = () => openLightbox(items[Number(tile.dataset.galleryIdx)]);
+        tile.addEventListener('click', open);
+        tile.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+    }
+
+    function openLightbox(item) {
+      if (!item) return;
+      document.getElementById('lightboxImg').src = item.url;
+      document.getElementById('lightboxImg').alt = item.title || '';
+      document.getElementById('lightboxTitle').textContent = item.title || '';
+      document.getElementById('lightboxSub').textContent = item.subtitle || '';
+      document.getElementById('galleryLightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('galleryLightbox').classList.remove('open');
+    }
+
+    // PROFILE VIEW RENDERERS
+    function openProfileWithLoading(profile) {
+      const grid = document.getElementById('profileCardsGrid');
+      const searchInput = document.getElementById('profileSearch');
+      searchInput.placeholder = `Search ${profile.name.toLowerCase()}...`;
+      searchInput.value = profile.searchQuery;
+      document.getElementById('sortLabel').textContent = profile.sortOrder === 'newest' ? 'Newest' : 'Oldest';
+
+      // Brief smooth skeleton loading effect while binding JSON
+      grid.innerHTML = `<div class="skeleton-card"></div><div class="skeleton-card"></div>`;
+      setTimeout(() => {
+        profile.loadData();
+        renderProfileTags(profile);
+        renderProfileCards(profile);
+      }, 220);
+    }
+
+    function renderProfileTags(profile) {
+      const tagRow = document.getElementById('profileTags');
+      tagRow.innerHTML = profile.tags.map(tag => `
+        <button type="button" class="tag-pill ${profile.activeTag === tag ? 'active' : ''}" data-tag="${tag}">${tag}</button>
+      `).join('');
+
+      tagRow.querySelectorAll('.tag-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          profile.activeTag = btn.dataset.tag;
+          renderProfileTags(profile);
+          renderProfileCards(profile);
+        });
+      });
+    }
+
+    function renderProfileCards(profile) {
+      const grid = document.getElementById('profileCardsGrid');
+      const items = profile.getFilteredItems();
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="empty-state">No cards match your current filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => buildCardHTML(profile.id, item, false)).join('');
+      bindPinButtons(grid);
+    }
+
+    // SETTINGS VIEW RENDERER
+    function renderSettingsView() {
+      document.querySelectorAll('#themeOptions .tag-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.themeChoice === settings.theme);
+      });
+
+      document.querySelectorAll('#fontOptions .tag-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.fontChoice === settings.font);
+      });
+
+      const avatarPicker = document.getElementById('avatarPicker');
+      const avatars = Array.isArray(homeConfig.avatars) ? homeConfig.avatars : [];
+      avatarPicker.innerHTML = avatars.map(a => `
+        <button type="button" class="avatar-option ${settings.avatarId === a.id ? 'selected' : ''}" data-avatar-id="${a.id}">
+          <img src="${a.url}" alt="${a.label}" onerror="this.onerror=null;this.src='${getFallbackThumb(a.label)}';" />
+          <span>${a.label}</span>
+        </button>
+      `).join('');
+
+      avatarPicker.querySelectorAll('.avatar-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          settings.avatarId = btn.dataset.avatarId;
+          saveSettings();
+          applyAppearance();
+          renderSettingsView();
+        });
+      });
+
+      const toggleList = document.getElementById('profileToggleList');
+      toggleList.innerHTML = profiles.map(p => {
+        const visible = !settings.hiddenProfiles.includes(p.id);
+        return `
+          <div class="toggle-item">
+            <label for="toggle-prof-${p.id}">${p.name}</label>
+            <input type="checkbox" id="toggle-prof-${p.id}" data-profile-toggle="${p.id}" ${visible ? 'checked' : ''} />
+          </div>
+        `;
+      }).join('');
+
+      toggleList.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const id = cb.dataset.profileToggle;
+          if (cb.checked) {
+            settings.hiddenProfiles = settings.hiddenProfiles.filter(x => x !== id);
+          } else if (!settings.hiddenProfiles.includes(id)) {
+            settings.hiddenProfiles.push(id);
+          }
+          saveSettings();
+          renderNav();
+        });
+      });
+    }
+
+    // Event Bindings & Boot
+    function bindGlobalEvents() {
+      document.getElementById('settingsNavBtn').addEventListener('click', () => {
+        switchView(activeView === 'settings' ? 'home' : 'settings');
+      });
+
+      document.getElementById('calPrevBtn').addEventListener('click', () => {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        renderCalendar();
+      });
+
+      document.getElementById('calNextBtn').addEventListener('click', () => {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        renderCalendar();
+      });
+
+      document.getElementById('profileSearch').addEventListener('input', (e) => {
+        const prof = profiles.find(p => p.id === activeView);
+        if (!prof) return;
+        prof.searchQuery = e.target.value;
+        renderProfileCards(prof);
+      });
+
+      document.getElementById('sortToggleBtn').addEventListener('click', () => {
+        const prof = profiles.find(p => p.id === activeView);
+        if (!prof) return;
+        prof.sortOrder = prof.sortOrder === 'newest' ? 'oldest' : 'newest';
+        document.getElementById('sortLabel').textContent = prof.sortOrder === 'newest' ? 'Newest' : 'Oldest';
+        renderProfileCards(prof);
+      });
+
+      document.querySelectorAll('#themeOptions .tag-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          settings.theme = btn.dataset.themeChoice;
+          saveSettings();
+          applyAppearance();
+          renderSettingsView();
+        });
+      });
+
+      document.querySelectorAll('#fontOptions .tag-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          settings.font = btn.dataset.fontChoice;
+          saveSettings();
+          applyAppearance();
+          renderSettingsView();
+        });
+      });
+
+      document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+        settings = { ...DEFAULT_SETTINGS };
+        saveSettings();
+        applyAppearance();
+        renderNav();
+        renderSettingsView();
+      });
+
+      document.getElementById('lightboxCloseBtn').addEventListener('click', closeLightbox);
+      document.getElementById('galleryLightbox').addEventListener('click', (e) => {
+        if (e.target.id === 'galleryLightbox') closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+      });
+    }
+
+    function init() {
+      loadState();
+      applyAppearance();
+      renderHomeStatic();
+      renderCalendar();
+      renderGallerySection();
+      bindGlobalEvents();
+
+      const startView = settings.lastView && (settings.lastView === 'home' || settings.lastView === 'settings' || profiles.some(p => p.id === settings.lastView && !settings.hiddenProfiles.includes(p.id)))
+        ? settings.lastView
+        : 'home';
+      switchView(startView);
+    }
+
+    init();
+  </script>
+</body>
+</html>
