@@ -1,5 +1,8 @@
 # litehome
 
+
+**Demo** - [![Live Demo](https://shields.io)](https://mylitehome.blogspot.com)
+
 # Personal Startpage
 
 A minimalist, single-file personal startpage built with plain **HTML**, **CSS variables**, and **vanilla JavaScript**. Zero frameworks, zero build steps, and designed to be hosted effortlessly on **Blogspot**, **Netlify**, or any static host.
